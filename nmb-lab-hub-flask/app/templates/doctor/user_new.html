@@ -1,0 +1,23 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Add a patient{% endblock %}
+{% block content %}
+<form method="post" class="max-w-lg bg-slate-950 border border-slate-800 rounded-lg p-6 space-y-4">
+  <p class="text-xs text-slate-400">
+    Create a new <span class="text-slate-200 font-medium">patient</span> account.
+    A temporary password will be shown once — share it securely. The patient must
+    change it on first sign-in.
+  </p>
+  <div>
+    <label class="text-xs text-slate-400">Full name</label>
+    <input name="full_name" required maxlength="255"
+           class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+  </div>
+  <div>
+    <label class="text-xs text-slate-400">Email</label>
+    <input name="email" type="email" required
+           class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+  </div>
+  <input type="hidden" name="role" value="patient">
+  <button class="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded text-sm font-medium">Create patient account</button>
+</form>
+{% endblock %}

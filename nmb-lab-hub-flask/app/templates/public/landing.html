@@ -1,0 +1,149 @@
+{% extends "layouts/base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public %}
+
+{# ---------- Transparent top bar ---------- #}
+<header data-topbar class="topbar">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="{{ url_for('public.landing') }}" class="flex items-center gap-2">
+      <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-400 grid place-items-center text-slate-950 font-bold">N</span>
+      <span class="font-semibold tracking-tight">NMB-Lab</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-7 text-sm text-slate-200/90">
+      <a href="#features" class="hover:text-white">Features</a>
+      <a href="#workflow" class="hover:text-white">Workflow</a>
+      <a href="#roles" class="hover:text-white">Roles</a>
+      <a href="#contact" class="hover:text-white">Contact</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('app_home') }}"
+           class="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-sm">Open app</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}"
+           class="px-3 py-1.5 rounded-md text-sm hover:bg-white/10">Sign in</a>
+        <a href="{{ url_for('auth.signup') }}"
+           class="px-3 py-1.5 rounded-md bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-medium">Get started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{# ---------- Full-VH hero ---------- #}
+<section class="hero-shell">
+  <video autoplay muted loop playsinline
+         poster="{{ url_for('static', filename='media/hero.jpg') }}">
+    <source src="{{ url_for('static', filename='media/hero.mp4') }}" type="video/mp4">
+    {# Fallback CDN clip if you haven't dropped your own asset in yet. #}
+    <source src="https://cdn.coverr.co/videos/coverr-laboratory-research-3949/1080p.mp4" type="video/mp4">
+  </video>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 pt-40 pb-32 min-h-screen flex flex-col justify-center">
+    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs uppercase tracking-wider w-max">
+     
+   <h1 class="mt-8 mb-3 text-3xl md:text-2xl font-bold leading-tight max-w-6xl">
+      Lab requests, results &amp; people:<br>
+      <span class="bg-gradient-to-r from-sky-300 to-emerald-300 bg-clip-text text-transparent">
+        in one calm workflow.
+      </span>
+      
+    </h1>
+    
+    <div class="mt-8 flex flex-wrap gap-3">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('app_home') }}"
+           class="px-5 py-3 rounded-md bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium">Open dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.signup') }}"
+           class="px-5 py-3 rounded-md bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium">Create an account</a>
+        <a href="{{ url_for('auth.login') }}"
+           class="px-5 py-3 rounded-md bg-white/10 hover:bg-white/20">Sign in</a>
+      {% endif %}
+    </div>
+    <div classname="">
+    <span class="bg-gradient-to-r from-sky-300 to-emerald-300 bg-clip-text text-transparent"><br>
+      </span>
+      </div>
+  </div>
+
+  <div class="hero-fade"></div>
+</section>
+
+{# ---------- Features ---------- #}
+<section id="features" class="py-24 bg-slate-900">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-2xl">
+      <div class="text-xs uppercase tracking-widest text-sky-400">What you get</div>
+      <h2 class="mt-2 text-3xl md:text-4xl font-bold">Built for the way the lab actually runs.</h2>
+    </div>
+    <div class="mt-12 grid md:grid-cols-3 gap-6">
+      {% for f in [
+        ("Doctor requests","Order panels, attach clinical notes, release verified results to patients."),
+        ("Sample capture","Technicians log values with live reference-range flagging — no spreadsheets."),
+        ("Two-person verify","Captured results are verified by a different technician before release."),
+        ("Patient portal","Patients see released results, book their own tests and download PDF reports."),
+        ("Inventory & suppliers","Track consumables, low-stock alerts, supplier directory."),
+        ("Audit & roles","Every action is logged. Admins approve every new account.")
+      ] %}
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-6">
+        <div class="w-10 h-10 rounded-lg bg-sky-500/15 text-sky-400 grid place-items-center font-semibold">{{ loop.index }}</div>
+        <div class="mt-4 font-semibold">{{ f[0] }}</div>
+        <p class="mt-1 text-sm text-slate-400">{{ f[1] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------- Workflow ---------- #}
+<section id="workflow" class="py-24 bg-slate-950 border-y border-slate-800">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-xs uppercase tracking-widest text-sky-400">From Request to Result</div>
+    <h2 class="mt-2 text-3xl md:text-4xl font-bold">A clean, auditable workflow.</h2>
+    <ol class="mt-12 grid md:grid-cols-5 gap-4 text-sm">
+      {% for step in ["Request","Sample","Capture","Verify","Release"] %}
+      <li class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="text-2xl font-bold text-sky-400">0{{ loop.index }}</div>
+        <div class="mt-2 font-semibold">{{ step }}</div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# ---------- Roles ---------- #}
+<section id="roles" class="py-24 bg-slate-900">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-xs uppercase tracking-widest text-sky-400">One platform, five roles</div>
+    <h2 class="mt-2 text-3xl md:text-4xl font-bold">Sign up Now</h2>
+    <p class="mt-4 text-slate-400 max-w-2xl">
+      Create your account to access laboratory results, manage appointments, and receive real-time health updates securely online
+    
+    </p>
+    <div class="mt-10 grid md:grid-cols-5 gap-4">
+      {% for r in [("Patient","Book tests, download released results."),
+                   ("Doctor","Order panels, release results."),
+                   ("Lab Technician","Capture &amp; verify."),
+                   ("Lab Manager","Catalog, inventory, suppliers."),
+                   ("Admin","Approve users, audit log.")] %}
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+        <div class="font-semibold">{{ r[0] }}</div>
+        <div class="mt-1 text-sm text-slate-400">{{ r[1]|safe }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------- Footer ---------- #}
+<footer id="contact" class="py-16 bg-slate-950 border-t border-slate-800">
+  <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div>
+      <div class="font-semibold">NMB-Lab</div>
+      <div class="text-sm text-slate-400">{{dt.now().year}}© Nelson Mandela Bay Haematology Lab</div>
+    </div>
+    <div class="text-sm text-slate-400">Built by LabLink</div>
+  </div>
+</footer>
+
+{% endblock %}

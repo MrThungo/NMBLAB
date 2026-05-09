@@ -1,0 +1,137 @@
+{# App shell — Tailwind via CDN. #}
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NMB-HLab{% endblock %} — NMB Lab Hub</title>
+  <meta name="description" content="Nelson Mandela Bay Haematology Laboratory test request management.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="h-full bg-slate-900 text-slate-100" style="font-family:Inter,system-ui,sans-serif">
+
+{% if current_user.is_authenticated and not current_user.is_pending %}
+<div class="min-h-full flex">
+  <aside class="w-60 bg-slate-950 border-r border-slate-800 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-800">
+      <a href="{{ url_for('public.landing') }}" class="block">
+        <div class="text-lg font-bold tracking-tight">NMB-HLab</div>
+      </a>
+      <div class="text-xs text-slate-400">{{ current_user.primary_role }}</div>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
+      {% set role = current_user.primary_role %}
+      {% if role == 'doctor' %}
+        <a href="{{ url_for('doctor.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Dashboard</a>
+        <a href="{{ url_for('doctor.requests_list') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Requests</a>
+        <a href="{{ url_for('doctor.request_new') }}" class="block px-3 py-2 rounded hover:bg-slate-800">New request</a>
+       <a href="{{ url_for('doctor.patients') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Patients</a>
+       <a href="{{ url_for('doctor.user_new') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Add user</a>
+       <a href="{{ url_for('doctor.reports') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Reports</a>
+      {% elif role == 'patient' %}
+        <a href="{{ url_for('patient.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Dashboard</a>
+        <a href="{{ url_for('patient.book') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Book a test</a>
+        <a href="{{ url_for('patient.requests_list') }}" class="block px-3 py-2 rounded hover:bg-slate-800">My requests</a>
+        <a href="{{ url_for('patient.results') }}" class="block px-3 py-2 rounded hover:bg-slate-800">My results</a>
+        <a href="{{ url_for('patient.reports') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Reports</a>
+        <a href="{{ url_for('patient.notifications') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Notifications</a>
+        <a href="{{ url_for('patient.profile') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Profile</a>
+      {% elif role == 'lab_technician' %}
+        <a href="{{ url_for('technician.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Dashboard</a>
+        <a href="{{ url_for('technician.verify_list') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Verify</a>
+        <a href="{{ url_for('technician.reports') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Reports</a>
+      {% elif role == 'lab_manager' %}
+        <a href="{{ url_for('manager.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Dashboard</a>
+        <a href="{{ url_for('manager.catalog') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Test catalog</a>
+        <a href="{{ url_for('manager.inventory') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Inventory</a>
+        <a href="{{ url_for('manager.suppliers') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Suppliers</a>
+        <a href="{{ url_for('manager.reports') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Reports</a>
+      {% elif role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Dashboard</a>
+        <a href="{{ url_for('admin.users') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Users &amp; roles</a>
+        <a href="{{ url_for('admin.online_users') }}" class="block px-3 py-2 rounded hover:bg-slate-800 text-emerald-300">● Online users</a>
+        <a href="{{ url_for('admin.patients') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Patients</a>
+        <a href="{{ url_for('admin.tests') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Test catalog</a>
+        <a href="{{ url_for('admin.requests_list') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Requests</a>
+        <a href="{{ url_for('admin.suppliers') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Suppliers</a>
+        <a href="{{ url_for('admin.consumables') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Consumables</a>
+        <a href="{{ url_for('admin.notifications') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Notifications</a>
+        <a href="{{ url_for('admin.audit') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Audit log</a>
+        <a href="{{ url_for('admin.reports') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Reports</a>
+      {% endif %}
+    </nav>
+    <div class="px-3 py-3 border-t border-slate-800 text-sm">
+      <div class="flex items-center gap-2 px-2 pb-2">
+        {{ render_avatar(current_user, size=32) }}
+        <div class="min-w-0">
+          <div class="truncate text-xs">{{ current_user.full_name or '' }}</div>
+          <div class="truncate text-[10px] text-slate-400">{{ current_user.email }}</div>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.change_password') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Change password</a>
+      <a href="{{ url_for('auth.logout') }}" class="block px-3 py-2 rounded hover:bg-slate-800">Sign out</a>
+    </div>
+  </aside>
+
+
+  <main class="flex-1 flex flex-col">
+    <header class="h-14 border-b border-slate-800 bg-slate-950 flex items-center justify-between px-6 relative">
+      <div class="font-semibold">{% block page_title %}{% endblock %}</div>
+      <div data-notification-bell class="relative"></div>
+    </header>
+
+    <div class="p-6 flex-1">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="mb-4 px-4 py-2 rounded text-sm
+                      {% if cat == 'error' %}bg-red-900/40 text-red-200 border border-red-800
+                      {% elif cat == 'success' %}bg-emerald-900/40 text-emerald-200 border border-emerald-800
+                      {% else %}bg-slate-800 text-slate-200{% endif %}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+
+<div data-blocked-modal class="hidden fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur grid place-items-center px-4">
+  <div class="max-w-sm w-full bg-slate-900 border border-rose-700 rounded-xl p-6 text-center shadow-2xl">
+    <div class="w-12 h-12 mx-auto rounded-full bg-rose-900/40 grid place-items-center text-rose-300 text-2xl">⛔</div>
+    <h2 class="mt-3 text-lg font-semibold text-rose-200">Account blocked</h2>
+    <p class="mt-1 text-sm text-slate-300">An administrator has blocked your account. You are being signed out.</p>
+    <a href="{{ url_for('auth.logout') }}" class="mt-4 inline-block px-4 py-2 bg-rose-600 hover:bg-rose-500 rounded text-sm font-medium">Sign out now</a>
+  </div>
+</div>
+
+{# Force-password-change overlay: cannot be dismissed until password is changed.
+   Skipped for the seeded default accounts (DEFAULT_USER_EMAILS) and on the
+   change-password page itself so the user can submit the form. #}
+{% if current_user.is_authenticated
+      and current_user.must_change_password
+      and current_user.email not in DEFAULT_USER_EMAILS
+      and request.endpoint not in ('auth.change_password', 'auth.logout', 'static') %}
+<div class="fixed inset-0 z-[10000] bg-slate-950/90 backdrop-blur grid place-items-center px-4">
+  <div class="max-w-md w-full bg-slate-900 border border-amber-700 rounded-xl p-6 text-center shadow-2xl">
+    <div class="w-12 h-12 mx-auto rounded-full bg-amber-900/40 grid place-items-center text-amber-300 text-2xl">🔐</div>
+    <h2 class="mt-3 text-lg font-semibold text-amber-200">Change your password to continue</h2>
+    <p class="mt-2 text-sm text-slate-300">
+      For security, you must set a new password before using NMB-HLab. This
+      window cannot be closed until you have updated your password.
+    </p>
+    <a href="{{ url_for('auth.change_password') }}"
+       class="mt-5 inline-block px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded text-sm font-semibold">
+      Change password now
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}My results{% endblock %}
+{% block content %}
+{% for r in requests %}
+<div class="bg-slate-950 border border-slate-800 rounded-lg p-4 mb-4">
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="font-medium">{{ r.request_number }}</div>
+      <div class="text-xs text-slate-400">Released {{ r.released_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    </div>
+    <a class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 rounded text-sm"
+       href="{{ url_for('patient.result_pdf', request_id=r.id) }}">Download PDF</a>
+  </div>
+  <table class="w-full text-sm mt-3">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="py-1">Test</th><th>Result</th><th>Units</th><th>Reference</th><th>Flag</th></tr>
+    </thead>
+    <tbody>
+      {% for it in r.items %}
+      <tr class="border-t border-slate-800">
+        <td class="py-1">{{ it.test.code }} — {{ it.test.name }}</td>
+        <td>{{ it.result_value if it.result_value is not none else (it.result_text or '—') }}</td>
+        <td>{{ it.test.units or '' }}</td>
+        <td class="text-slate-400 text-xs">{{ it.test.reference_low }}–{{ it.test.reference_high }}</td>
+        <td>{% if it.abnormal_flag %}<span class="text-amber-400">{{ it.abnormal_flag }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-slate-400">No released results yet.</div>
+{% endfor %}
+{% endblock %}

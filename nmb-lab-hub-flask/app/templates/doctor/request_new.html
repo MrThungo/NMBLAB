@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}New request{% endblock %}
+{% block content %}
+<form method="post" class="max-w-2xl space-y-4">
+  <div>
+    <label for="patient_id" class="text-xs text-slate-400">Patient</label>
+    <select id="patient_id" name="patient_id" required
+            class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+      <option value="">— Select patient —</option>
+      {% for p in patients %}
+        <option value="{{ p.id }}">{{ p.full_name }} ({{ p.mrn }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="priority" class="text-xs text-slate-400">Priority</label>
+    <select id="priority" name="priority"
+            class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+      {% for p in priorities %}
+        <option value="{{ p }}" {% if p == 'routine' %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="test_ids" class="text-xs text-slate-400">Tests (Ctrl/Cmd-click for multiple)</label>
+    <select id="test_ids" name="test_ids" multiple required
+            class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm h-48">
+      {% for t in tests %}
+        <option value="{{ t.id }}">{{ t.code }} — {{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="clinical_notes" class="text-xs text-slate-400">Clinical notes</label>
+    <textarea id="clinical_notes" name="clinical_notes"
+              class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm h-24"></textarea>
+  </div>
+  <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded text-sm font-medium">Create request</button>
+</form>
+{% endblock %}

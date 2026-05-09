@@ -1,0 +1,22 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Suppliers{% endblock %}
+{% block content %}
+<form method="post" class="bg-slate-950 border border-slate-800 rounded-lg p-4 mb-6 grid md:grid-cols-5 gap-2 text-sm">
+  <input name="name" placeholder="Name" required class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+  <input name="contact_name" placeholder="Contact" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+  <input name="email" placeholder="Email" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+  <input name="phone" placeholder="Phone" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+  <button class="px-3 py-2 bg-sky-600 hover:bg-sky-500 rounded">+ Add</button>
+</form>
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Active</th></tr>
+    </thead>
+    <tbody>
+      {% for s in rows %}<tr class="border-t border-slate-800"><td class="px-4 py-2">{{ s.name }}</td><td>{{ s.contact_name or '' }}</td><td>{{ s.email or '' }}</td><td>{{ s.phone or '' }}</td><td>{{ 'yes' if s.active else 'no' }}</td></tr>
+      {% else %}<tr><td colspan="5" class="px-4 py-6 text-slate-500">No suppliers.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

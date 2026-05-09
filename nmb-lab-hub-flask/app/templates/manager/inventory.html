@@ -1,0 +1,50 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Inventory{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-2 gap-4 mb-6">
+  <form method="post" class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-2 text-sm">
+    <input type="hidden" name="action" value="create">
+    <div class="font-medium mb-1">Add consumable</div>
+    <div class="grid grid-cols-2 gap-2">
+      <input name="sku" placeholder="SKU" required class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+      <input name="name" placeholder="Name" required class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+      <input name="category" placeholder="Category" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+      <input name="unit" placeholder="Unit" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+      <input name="reorder_level" placeholder="Reorder level" type="number" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+      <input name="current_stock" placeholder="Current stock" type="number" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+    </div>
+    <button class="w-full px-3 py-2 bg-sky-600 hover:bg-sky-500 rounded">Add</button>
+  </form>
+  <form method="post" class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-2 text-sm">
+    <input type="hidden" name="action" value="movement">
+    <div class="font-medium mb-1">Stock movement</div>
+    <select name="consumable_id" required class="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+      {% for c in items %}<option value="{{ c.id }}">{{ c.sku }} — {{ c.name }} ({{ c.current_stock }})</option>{% endfor %}
+    </select>
+    <div class="grid grid-cols-2 gap-2">
+      <select name="movement_type" class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+        <option value="in">In (+)</option><option value="out">Out (−)</option><option value="adjustment">Adjust (=)</option>
+      </select>
+      <input name="quantity" type="number" placeholder="Quantity" required class="px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+    </div>
+    <input name="notes" placeholder="Notes" class="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded">
+    <button class="w-full px-3 py-2 bg-sky-600 hover:bg-sky-500 rounded">Apply</button>
+  </form>
+</div>
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">SKU</th><th>Name</th><th>Category</th><th>Stock</th><th>Reorder at</th><th>Supplier</th><th>Expiry</th></tr>
+    </thead>
+    <tbody>
+      {% for c in items %}
+      <tr class="border-t border-slate-800">
+        <td class="px-4 py-2">{{ c.sku }}</td><td>{{ c.name }}</td><td>{{ c.category }}</td>
+        <td class="{% if c.current_stock <= c.reorder_level %}text-amber-400{% endif %}">{{ c.current_stock }} {{ c.unit }}</td>
+        <td>{{ c.reorder_level }}</td><td>{{ c.supplier.name if c.supplier else '' }}</td><td>{{ c.expiry_date or '' }}</td>
+      </tr>
+      {% else %}<tr><td colspan="7" class="px-4 py-6 text-slate-500">No items.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

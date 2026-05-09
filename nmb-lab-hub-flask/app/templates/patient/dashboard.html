@@ -1,0 +1,200 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import stat_card, status_badge %}
+{% block page_title %}Welcome{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-4 gap-4 mb-6">
+  <div class="md:col-span-2 bg-slate-950 border border-slate-800 rounded-lg p-6 flex items-center gap-4">
+    {{ render_avatar(current_user, size=64) }}
+    <div class="flex-1">
+      <div class="text-lg font-semibold">{{ patient.full_name if patient else current_user.full_name }}</div>
+      <div class="text-sm text-slate-400">{{ patient.mrn if patient else '' }}</div>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a href="{{ url_for('patient.book') }}" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 rounded text-xs">Book a test</a>
+        <a href="{{ url_for('patient.results') }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs">My results</a>
+        <a href="{{ url_for('patient.history_csv') }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs">Download history (CSV)</a>
+        <a href="{{ url_for('patient.profile') }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs">Edit profile</a>
+      </div>
+    </div>
+  </div>
+  {{ stat_card("In progress", counts.in_progress) }}
+  {{ stat_card("Released results", counts.released) }}
+</div>
+
+<div class="grid md:grid-cols-3 gap-4">
+  <div class="md:col-span-2 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium">In progress</div>
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-400 text-xs uppercase">
+        <tr><th class="px-4 py-2">Number</th><th>Status</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for r in pending %}
+        <tr class="border-t border-slate-800">
+          <td class="px-4 py-2 font-mono text-xs">{{ r.request_number }}</td>
+          <td>{{ status_badge(r.status) }}</td>
+          <td class="text-slate-400 text-xs">{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+          <td class="text-right pr-3">
+            {% if r.status == 'submitted' %}
+              <form method="post" action="{{ url_for('patient.cancel_request', request_id=r.id) }}"
+                    onsubmit="return confirm('Cancel this request?')">
+                <button class="px-2 py-1 bg-rose-800 hover:bg-rose-700 rounded text-[11px]">Cancel</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td class="px-4 py-6 text-slate-500" colspan="4">Nothing in progress.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium flex justify-between items-center">
+      <span>Notifications</span>
+      <a href="{{ url_for('patient.notifications') }}" class="text-xs text-sky-400">All →</a>
+    </div>
+    <ul class="divide-y divide-slate-800 text-sm">
+      {% for n in notifs %}
+        <li class="px-4 py-2 {% if not n.read %}bg-sky-950/20{% endif %}">
+          <div class="font-medium text-xs">{{ n.title }}</div>
+          <div class="text-[10px] text-slate-500">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        </li>
+      {% else %}
+        <li class="px-4 py-6 text-slate-500 text-xs text-center">No notifications.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="mt-4 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <div class="px-4 py-3 border-b border-slate-800 font-medium">Recent released results</div>
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">Request</th><th>Released</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for r in recent %}
+      <tr class="border-t border-slate-800">
+        <td class="px-4 py-2 font-mono text-xs">{{ r.request_number }}</td>
+        <td>{{ r.released_at.strftime('%Y-%m-%d') }}</td>
+        <td><a class="text-sky-400" href="{{ url_for('patient.result_pdf', request_id=r.id) }}">PDF</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-6 text-slate-500" colspan="3">No released results yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<!-- Advanced charts -->
+<div class="mt-6 grid md:grid-cols-3 gap-4">
+  <div class="md:col-span-2 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium flex items-center justify-between">
+      <span>Result trend per test</span>
+      <select id="trendSelect" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs"></select>
+    </div>
+    <div class="p-4"><canvas id="trendChart" height="120"></canvas>
+      <div id="trendEmpty" class="hidden text-center text-slate-500 text-sm py-10">No numeric results yet — ask your doctor to release some lab results.</div>
+    </div>
+  </div>
+  <div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium">Abnormal-flag breakdown</div>
+    <div class="p-4"><canvas id="flagChart" height="160"></canvas></div>
+  </div>
+</div>
+<div class="mt-4 grid md:grid-cols-3 gap-4">
+  <div class="md:col-span-2 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium">Status timeline (last 12 months)</div>
+    <div class="p-4"><canvas id="timelineChart" height="120"></canvas></div>
+  </div>
+  <div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium">Tests by category</div>
+    <div class="p-4"><canvas id="categoryChart" height="160"></canvas></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(async function(){
+  const res = await fetch("{{ url_for('patient.dashboard_charts') }}");
+  const data = await res.json();
+  const C = window.Chart;
+  if (!C) return;
+
+  // ---- Trend per test ----
+  const sel = document.getElementById('trendSelect');
+  const ctxT = document.getElementById('trendChart');
+  const empty = document.getElementById('trendEmpty');
+  let trendChart;
+  if (!data.trends || data.trends.length === 0) {
+    ctxT.classList.add('hidden'); empty.classList.remove('hidden');
+    sel.innerHTML = '<option>No numeric results</option>';
+  } else {
+    data.trends.forEach((t,i)=>{
+      const o = document.createElement('option');
+      o.value = i; o.textContent = t.label;
+      sel.appendChild(o);
+    });
+    function draw(idx){
+      const t = data.trends[idx];
+      const labels = t.points.map(p => p.x);
+      const values = t.points.map(p => p.y);
+      const colors = t.points.map(p => p.flag ? '#f43f5e' : '#0ea5e9');
+      const datasets = [{
+        label: t.label + (t.units ? ' ('+t.units+')' : ''),
+        data: values, borderColor: '#0ea5e9',
+        backgroundColor: 'rgba(14,165,233,0.15)',
+        pointBackgroundColor: colors, pointRadius: 5, tension: 0.25, fill: true,
+      }];
+      if (t.low !== null) datasets.push({label:'Ref low', data: labels.map(()=>t.low),
+        borderColor:'#64748b', borderDash:[4,4], pointRadius:0});
+      if (t.high !== null) datasets.push({label:'Ref high', data: labels.map(()=>t.high),
+        borderColor:'#64748b', borderDash:[4,4], pointRadius:0});
+      if (trendChart) trendChart.destroy();
+      trendChart = new C(ctxT, {type:'line', data:{labels, datasets},
+        options:{responsive:true, plugins:{legend:{labels:{color:'#cbd5e1'}}},
+                 scales:{x:{ticks:{color:'#94a3b8'}}, y:{ticks:{color:'#94a3b8'}}}}});
+    }
+    sel.addEventListener('change', e => draw(+e.target.value));
+    draw(0);
+  }
+
+  // ---- Abnormal flag pie ----
+  const ab = data.abnormal || {normal:0, low:0, high:0};
+  new C(document.getElementById('flagChart'), {
+    type:'doughnut',
+    data:{labels:['Normal','Low','High'],
+          datasets:[{data:[ab.normal||0, ab.low||0, ab.high||0],
+                     backgroundColor:['#10b981','#f59e0b','#ef4444']}]},
+    options:{plugins:{legend:{labels:{color:'#cbd5e1'}}}}
+  });
+
+  // ---- Timeline stacked bars ----
+  const tl = data.timeline || {months:[], series:[]};
+  const palette = {submitted:'#64748b', samples_received:'#f59e0b',
+                   in_progress:'#0ea5e9', completed:'#6366f1',
+                   verified:'#10b981', released:'#22c55e', cancelled:'#ef4444'};
+  new C(document.getElementById('timelineChart'), {
+    type:'bar',
+    data:{labels: tl.months,
+          datasets: tl.series.map(s => ({label:s.status, data:s.data,
+                                         backgroundColor: palette[s.status] || '#94a3b8'}))},
+    options:{responsive:true,
+             plugins:{legend:{labels:{color:'#cbd5e1', font:{size:10}}}},
+             scales:{x:{stacked:true, ticks:{color:'#94a3b8'}},
+                     y:{stacked:true, ticks:{color:'#94a3b8'}, beginAtZero:true}}}
+  });
+
+  // ---- Category bar ----
+  const cats = data.by_category || {};
+  new C(document.getElementById('categoryChart'), {
+    type:'bar',
+    data:{labels: Object.keys(cats),
+          datasets:[{data: Object.values(cats),
+                     backgroundColor:'#0ea5e9'}]},
+    options:{indexAxis:'y', plugins:{legend:{display:false}},
+             scales:{x:{ticks:{color:'#94a3b8'}, beginAtZero:true},
+                     y:{ticks:{color:'#94a3b8'}}}}
+  });
+})();
+</script>
+{% endblock %}

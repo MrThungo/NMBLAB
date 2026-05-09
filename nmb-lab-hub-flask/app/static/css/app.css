@@ -1,0 +1,54 @@
+/* Extras on top of the Tailwind CDN. */
+
+select, textarea, input { color-scheme: dark; }
+
+/* Landing page hero */
+.hero-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-shell video,
+.hero-shell .hero-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.hero-shell::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    rgba(2,6,23,0.55) 0%,
+    rgba(2,6,23,0.35) 35%,
+    rgba(2,6,23,0.55) 70%,
+    rgba(2,6,23,0.95) 100%);
+  z-index: -1;
+}
+/* Soft fade-out box-shadow at the bottom of the hero */
+.hero-fade {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 140px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(2,6,23,0) 0%, rgba(2,6,23,0.95) 100%);
+  box-shadow: 0 -40px 80px -20px rgba(2,6,23,0.85) inset;
+}
+
+/* Transparent top bar that turns solid on scroll */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 50;
+  transition: background-color .25s ease, backdrop-filter .25s ease, border-color .25s ease;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+}
+.topbar.is-scrolled {
+  background: rgba(2,6,23,0.78);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom-color: rgb(30 41 59);
+}
+
+/* Tiny dropdown for the notification bell */
+.notif-panel { display: none; }
+.notif-panel.open { display: block; }

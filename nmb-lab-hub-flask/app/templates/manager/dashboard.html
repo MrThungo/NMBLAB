@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import stat_card %}
+{% block page_title %}Manager dashboard{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  {% for k, v in by_status.items() %}{{ stat_card(k, v) }}{% endfor %}
+</div>
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <div class="px-4 py-3 border-b border-slate-800 font-medium">Low stock</div>
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">SKU</th><th>Name</th><th>Stock</th><th>Reorder at</th></tr>
+    </thead>
+    <tbody>
+      {% for c in low_stock %}<tr class="border-t border-slate-800"><td class="px-4 py-2">{{ c.sku }}</td><td>{{ c.name }}</td><td class="text-amber-400">{{ c.current_stock }}</td><td>{{ c.reorder_level }}</td></tr>
+      {% else %}<tr><td colspan="4" class="px-4 py-6 text-slate-500">All items stocked above reorder level.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

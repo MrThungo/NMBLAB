@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Consumables{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-3 gap-4">
+  <form method="post" action="{{ url_for('admin.consumables_new') }}"
+        class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-2">
+    <div class="font-medium mb-1">Add consumable</div>
+    <input name="sku" placeholder="SKU" required class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="name" placeholder="Name" required class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="category" placeholder="Category" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="unit" placeholder="Unit (box)" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="current_stock" type="number" placeholder="Stock" value="0" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="reorder_level" type="number" placeholder="Reorder" value="10" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <select name="supplier_id" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+      <option value="">— supplier —</option>
+      {% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    <button class="w-full py-1 bg-sky-600 hover:bg-sky-500 rounded text-sm">Add</button>
+  </form>
+  <div class="md:col-span-2 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-400 text-xs uppercase">
+        <tr><th class="px-4 py-2">SKU</th><th>Name</th><th>Stock</th><th>Reorder</th><th>Supplier</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for c in rows %}
+        <tr class="border-t border-slate-800 {% if c.current_stock <= c.reorder_level %}bg-amber-950/20{% endif %}">
+          <td class="px-4 py-2 font-mono">{{ c.sku }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.current_stock }} {{ c.unit }}</td>
+          <td>{{ c.reorder_level }}</td>
+          <td class="text-slate-400">{{ c.supplier.name if c.supplier else '—' }}</td>
+          <td class="text-right pr-3">
+            <form method="post" action="{{ url_for('admin.consumables_delete', cid=c.id) }}"
+                  onsubmit="return confirm('Delete {{ c.name }}?')">
+              <button class="text-xs px-2 py-1 bg-rose-800 hover:bg-rose-700 rounded">Del</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

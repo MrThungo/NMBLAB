@@ -1,0 +1,38 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Suppliers{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-3 gap-4">
+  <form method="post" action="{{ url_for('admin.suppliers_new') }}"
+        class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-2">
+    <div class="font-medium mb-1">Add supplier</div>
+    <input name="name" placeholder="Name" required class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="contact_name" placeholder="Contact" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="email" placeholder="Email" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <input name="phone" placeholder="Phone" class="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-sm">
+    <button class="w-full py-1 bg-sky-600 hover:bg-sky-500 rounded text-sm">Add</button>
+  </form>
+  <div class="md:col-span-2 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-400 text-xs uppercase">
+        <tr><th class="px-4 py-2">Name</th><th>Contact</th><th>Email</th><th>Phone</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for s in rows %}
+        <tr class="border-t border-slate-800">
+          <td class="px-4 py-2">{{ s.name }}</td>
+          <td>{{ s.contact_name or '—' }}</td>
+          <td class="text-slate-400">{{ s.email or '—' }}</td>
+          <td class="text-slate-400">{{ s.phone or '—' }}</td>
+          <td class="text-right pr-3">
+            <form method="post" action="{{ url_for('admin.suppliers_delete', sid=s.id) }}"
+                  onsubmit="return confirm('Delete {{ s.name }}?')">
+              <button class="text-xs px-2 py-1 bg-rose-800 hover:bg-rose-700 rounded">Del</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "layouts/base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block public %}
+<div class="min-h-screen grid place-items-center px-4">
+  <div class="w-full max-w-sm bg-slate-950 border border-slate-800 rounded-xl p-6">
+    <a href="{{ url_for('public.landing') }}" class="text-xs text-slate-400 hover:text-slate-200">← Back to home</a>
+    <h1 class="text-xl font-semibold mt-2">Create account</h1>
+    <p class="text-xs text-slate-400 mb-4">A temporary password will be generated for you</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="mb-3 px-3 py-2 rounded text-xs
+                    {% if cat == 'error' %}bg-red-900/40 text-red-200 border border-red-800
+                    {% else %}bg-emerald-900/40 text-emerald-200 border border-emerald-800{% endif %}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="post" class="space-y-4">
+      <div>
+        <label for="full_name" class="text-xs text-slate-400">Full name</label>
+        <input id="full_name" name="full_name" type="text" required maxlength="255"
+               class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+      </div>
+      <div>
+        <label for="email" class="text-xs text-slate-400">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email"
+               class="w-full mt-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+      </div>
+      <button type="submit" class="w-full py-2 bg-sky-600 hover:bg-sky-500 rounded text-sm font-medium">Sign up</button>
+    </form>
+    <div class="text-xs text-slate-400 mt-4 text-center">
+      Already have an account? <a class="text-sky-400" href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

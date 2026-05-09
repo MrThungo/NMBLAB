@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block page_title %}Verify queue{% endblock %}
+{% block content %}
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">Number</th><th>Patient</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+      <tr class="border-t border-slate-800 hover:bg-slate-900">
+        <td class="px-4 py-2">{{ r.request_number }}</td>
+        <td>{{ r.patient.full_name }}</td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>
+          <form method="post" action="{{ url_for('technician.verify_request', request_id=r.id) }}">
+            <button class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded text-xs">Verify</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}<tr><td class="px-4 py-6 text-slate-500" colspan="4">Nothing to verify.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

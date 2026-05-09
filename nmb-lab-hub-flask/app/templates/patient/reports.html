@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import stat_card, status_badge %}
+{% block page_title %}My reports{% endblock %}
+{% block content %}
+<form method="get" class="flex flex-wrap items-end gap-3 mb-5 bg-slate-950 border border-slate-800 rounded-lg p-4">
+  <div><label class="block text-xs text-slate-400 mb-1">From</label>
+    <input type="date" name="from" value="{{ frm }}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"></div>
+  <div><label class="block text-xs text-slate-400 mb-1">To</label>
+    <input type="date" name="to" value="{{ to }}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"></div>
+  <button class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 rounded text-sm">Filter</button>
+  <a href="{{ url_for('patient.reports', **{'from': frm, 'to': to, 'format': 'pdf'}) }}"
+     class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded text-sm">Download PDF</a>
+</form>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  {{ stat_card("Requests in range", rows|length) }}
+  {{ stat_card("Abnormal results", abnormal) }}
+  {{ stat_card("Categories tested", by_category|length) }}
+</div>
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden mb-4">
+  <div class="px-4 py-3 border-b border-slate-800 font-medium">Tests by category</div>
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase"><tr><th class="px-4 py-2">Category</th><th>Tests</th></tr></thead>
+    <tbody>
+    {% for c, n in by_category %}<tr class="border-t border-slate-800"><td class="px-4 py-2">{{ c or '—' }}</td><td>{{ n }}</td></tr>
+    {% else %}<tr><td colspan="2" class="px-4 py-6 text-slate-500">No data.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <div class="px-4 py-3 border-b border-slate-800 font-medium">Requests in range</div>
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">Request #</th><th>Status</th><th>Created</th><th>Tests</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="border-t border-slate-800">
+        <td class="px-4 py-2 font-mono text-xs">{{ r.request_number }}</td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td class="text-slate-400 text-xs">{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+        <td>{{ r.items|length }}</td>
+      </tr>
+    {% else %}<tr><td colspan="4" class="px-4 py-6 text-slate-500">No requests in range.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

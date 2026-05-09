@@ -1,0 +1,43 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import stat_card %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<form method="get" class="flex flex-wrap items-end gap-3 mb-5 bg-slate-950 border border-slate-800 rounded-lg p-4">
+  <div><label class="block text-xs text-slate-400 mb-1">From</label>
+    <input type="date" name="from" value="{{ frm }}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"></div>
+  <div><label class="block text-xs text-slate-400 mb-1">To</label>
+    <input type="date" name="to" value="{{ to }}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"></div>
+  <button class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 rounded text-sm">Filter</button>
+  <a href="{{ url_for('technician.reports', **{'from': frm, 'to': to, 'format': 'pdf'}) }}"
+     class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded text-sm">Download PDF</a>
+</form>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  {{ stat_card("Tests captured", captured) }}
+  {{ stat_card("Tests verified", verified) }}
+  {{ stat_card("Abnormal flagged", abnormal) }}
+  {{ stat_card("Categories worked", by_cat|length) }}
+</div>
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium">By category</div>
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-400 text-xs uppercase"><tr><th class="px-4 py-2">Category</th><th>Tests</th></tr></thead>
+      <tbody>
+      {% for c, n in by_cat %}<tr class="border-t border-slate-800"><td class="px-4 py-2">{{ c or '—' }}</td><td>{{ n }}</td></tr>
+      {% else %}<tr><td colspan="2" class="px-4 py-6 text-slate-500">No data.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 font-medium">Per-test breakdown</div>
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-400 text-xs uppercase"><tr><th class="px-4 py-2">Code</th><th>Test</th><th>Count</th></tr></thead>
+      <tbody>
+      {% for code, name, n in detail_rows %}
+        <tr class="border-t border-slate-800"><td class="px-4 py-2 font-mono text-xs">{{ code }}</td><td>{{ name }}</td><td>{{ n }}</td></tr>
+      {% else %}<tr><td colspan="3" class="px-4 py-6 text-slate-500">No data.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Capture results — {{ req.request_number }}{% endblock %}
+{% block content %}
+<form method="post" class="space-y-3">
+  {% for it in req.items %}
+    <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+      <div>
+        <div class="font-medium">{{ it.test.code }} — {{ it.test.name }}</div>
+        <div class="text-xs text-slate-400">
+          Units: {{ it.test.units or '—' }}
+          • Reference: {{ it.test.reference_low }}–{{ it.test.reference_high }}
+          • Status: {{ it.status }}
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-3 mt-3">
+        <input name="value_{{ it.id }}" placeholder="Numeric value"
+               value="{{ it.result_value or '' }}"
+               data-capture-input="{{ it.id }}"
+               class="px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+        <input name="text_{{ it.id }}" placeholder="Text result (optional)"
+               value="{{ it.result_text or '' }}"
+               class="px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+      </div>
+      <div data-flag-preview="{{ it.id }}"
+           data-low="{{ it.test.reference_low or '' }}"
+           data-high="{{ it.test.reference_high or '' }}"
+           class="mt-2 text-xs"></div>
+    </div>
+  {% endfor %}
+  <button class="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded text-sm font-medium">Save results</button>
+</form>
+{% endblock %}

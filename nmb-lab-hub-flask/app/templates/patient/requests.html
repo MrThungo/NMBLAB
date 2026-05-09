@@ -1,0 +1,37 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block page_title %}My requests{% endblock %}
+{% block content %}
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">Number</th><th>Status</th><th>Priority</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for r in requests %}
+      <tr class="border-t border-slate-800">
+        <td class="px-4 py-2 font-mono text-xs">{{ r.request_number }}</td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>{{ r.priority }}</td>
+        <td class="text-slate-400 text-xs">{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+        <td class="text-right pr-3">
+          <div class="flex justify-end gap-2">
+            <a href="{{ url_for('patient.request_pdf', request_id=r.id) }}"
+               class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[11px]">PDF</a>
+            {% if r.status == 'submitted' %}
+              <form method="post" action="{{ url_for('patient.cancel_request', request_id=r.id) }}"
+                    onsubmit="return confirm('Cancel this request?')">
+                <button class="px-2 py-1 bg-rose-800 hover:bg-rose-700 rounded text-[11px]">Cancel</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-6 text-slate-500" colspan="5">No requests yet.
+        <a class="text-sky-400" href="{{ url_for('patient.book') }}">Book a test →</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

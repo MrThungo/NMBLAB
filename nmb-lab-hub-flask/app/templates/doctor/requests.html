@@ -1,0 +1,23 @@
+{% extends "layouts/base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block page_title %}Requests{% endblock %}
+{% block content %}
+<div class="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-400 text-xs uppercase">
+      <tr><th class="px-4 py-2">Number</th><th>Patient</th><th>Status</th><th>Priority</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+      <tr class="border-t border-slate-800 hover:bg-slate-900">
+        <td class="px-4 py-2"><a class="text-sky-400" href="{{ url_for('doctor.request_detail', request_id=r.id) }}">{{ r.request_number }}</a></td>
+        <td>{{ r.patient.full_name }}</td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>{{ r.priority }}</td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% else %}<tr><td class="px-4 py-6 text-slate-500" colspan="5">No requests yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
